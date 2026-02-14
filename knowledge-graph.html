@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Graph - Tang's AI Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --accent-color: #60a5fa;
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        header .subtitle {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 150px;
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .graph-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+        }
+
+        .search-bar button {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar button:hover {
+            background: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        #graphDiv {
+            min-height: 400px;
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .relations {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .relation-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .relation-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .relation-card h3 {
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .relation-type {
+            display: inline-block;
+            background: var(--accent-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .relation-desc {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            margin-top: 40px;
+            color: #64748b;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Knowledge Graph</h1>
+        <p class="subtitle">Tang's AI Assistant Knowledge Base</p>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">131</div>
+                <div class="stat-label">Q&A</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Insights</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">6</div>
+                <div class="stat-label">Concepts</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Relations</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="graph-container">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="搜索概念或关系...">
+                <button onclick="searchGraph()">🔍</button>
+            </div>
+            
+            <div class="loading" id="loading">
+                正在加载知识图谱...
+            </div>
+            
+            <div id="graphDiv"></div>
+        </div>
+
+        <div class="relations" id="relations">
+            <!-- 关联卡片将通过 JS 动态生成 -->
+        </div>
+    </div>
+
+    <footer>
+        <p>Knowledge Graph v1.0 | Generated by AI Assistant</p>
+        <p>最后更新: <span id="lastUpdate"></span></p>
+    </footer>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+        });
+
+        // 知识图谱数据
+        const knowledgeGraph = {
+            nodes: [
+                { id: 'three-legs', label: '三条腿', category: 'Grassroots Philosophy', level: 1 },
+                { id: 'sixteen-char', label: '十六字心传', category: 'Mindset', level: 1 },
+                { id: 'verify-first', label: '先验证可行性再扩展', category: 'Decision Principle', level: 2 },
+                { id: 'resume-support', label: '断点续传', category: 'Technical Principle', level: 3 },
+                { id: 'non-action', label: '无为而治', category: 'Management Philosophy', level: 3 },
+                { id: 'steal-philosophy', label: '盗机哲学', category: 'Investment Philosophy', level: 4 },
+            ],
+            edges: [
+                { from: 'three-legs', to: 'verify-first', label: '实践导向', type: '实践原则' },
+                { from: 'three-legs', to: 'resume-support', label: '成本意识', type: '成本意识' },
+                { from: 'three-legs', to: 'non-action', label: '自动化思维', type: '自动化思维' },
+                { from: 'three-legs', to: 'steal-philosophy', label: '把握时机', type: '成本意识' },
+                { from: 'sixteen-char', to: 'verify-first', label: '批判性思维', type: '决策风格' },
+                { from: 'sixteen-char', to: 'resume-support', label: '系统性思维', type: '系统思维' },
+                { from: 'verify-first', to: 'resume-support', label: '降低试错成本', type: '实现方式' },
+                { from: 'non-action', to: 'steal-philosophy', label: '顺应天道', type: '哲学关联' },
+            ]
+        };
+
+        // 生成 Mermaid 图谱
+        function generateGraph() {
+            let mermaidCode = `mindmapRoot((Knowledge Graph))\n`;
+            
+            // 生成节点
+            knowledgeGraph.nodes.forEach(node => {
+                const indent = '  '.repeat(node.level - 1);
+                mermaidCode += `${indent}${node.label} (${node.category})\n`;
+            });
+            
+            mermaidCode += `\n`;
+            
+            // 生成边
+            knowledgeGraph.edges.forEach(edge => {
+                mermaidCode += `${edge.from} --> ${edge.to} : ${edge.type}\n`;
+            });
+            
+            return mermaidCode;
+        }
+
+        // 渲染图谱
+        function renderGraph() {
+            const graphDiv = document.getElementById('graphDiv');
+            const loading = document.getElementById('loading');
+            
+            loading.style.display = 'block';
+            graphDiv.style.display = 'none';
+            
+            const mermaidCode = generateGraph();
+            
+            try {
+                const { svg } = mermaid.render(mermaidCode);
+                graphDiv.innerHTML = svg;
+                loading.style.display = 'none';
+                graphDiv.style.display = 'block';
+            } catch (error) {
+                loading.innerHTML = '图谱渲染失败：' + error.message;
+                console.error('Mermaid render error:', error);
+            }
+        }
+
+        // 渲染关联卡片
+        function renderRelations() {
+            const relationsDiv = document.getElementById('relations');
+            
+            knowledgeGraph.edges.forEach(edge => {
+                const source = knowledgeGraph.nodes.find(n => n.id === edge.from);
+                const target = knowledgeGraph.nodes.find(n => n.id === edge.to);
+                
+                if (source && target) {
+                    const card = document.createElement('div');
+                    card.className = 'relation-card';
+                    card.innerHTML = `
+                        <h3>${source.label} → ${target.label}</h3>
+                        <span class="relation-type">${edge.type}</span>
+                        <p class="relation-desc">
+                            ${source.label}的${edge.type}影响了${target.label}
+                        </p>
+                    `;
+                    relationsDiv.appendChild(card);
+                }
+            });
+        }
+
+        // 搜索功能
+        function searchGraph() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) {
+                renderGraph();
+                renderRelations();
+                return;
+            }
+
+            // 过滤节点和边
+            const filteredNodes = knowledgeGraph.nodes.filter(node => 
+                node.label.toLowerCase().includes(query) || 
+                node.category.toLowerCase().includes(query)
+            );
+            const filteredEdges = knowledgeGraph.edges.filter(edge => 
+                edge.type.toLowerCase().includes(query) ||
+                edge.from.toLowerCase().includes(query) ||
+                edge.to.toLowerCase().includes(query)
+            );
+
+            // 更新知识图谱
+            knowledgeGraph.nodes = filteredNodes.length > 0 ? filteredNodes : knowledgeGraph.nodes;
+            knowledgeGraph.edges = filteredEdges.length > 0 ? filteredEdges : knowledgeGraph.edges;
+
+            // 重新渲染
+            renderGraph();
+            
+            // 重新渲染关联
+            const relationsDiv = document.getElementById('relations');
+            relationsDiv.innerHTML = '';
+            knowledgeGraph.edges.forEach(edge => {
+                const source = knowledgeGraph.nodes.find(n => n.id === edge.from);
+                const target = knowledgeGraph.nodes.find(n => n.id === edge.to);
+                if (source && target) {
+                    const card = document.createElement('div');
+                    card.className = 'relation-card';
+                    card.innerHTML = `
+                        <h3>${source.label} → ${target.label}</h3>
+                        <span class="relation-type">${edge.type}</span>
+                        <p class="relation-desc">
+                            ${source.label}的${edge.type}影响了${target.label}
+                        </p>
+                    `;
+                    relationsDiv.appendChild(card);
+                }
+            });
+
+            // 高亮匹配
+            const highlightClass = 'search-highlight';
+        }
+
+        // 页面加载完成后执行
+        window.onload = function() {
+            // 设置最后更新时间
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString('zh-CN');
+            
+            // 渲染图谱
+            renderGraph();
+            
+            // 渲染关联
+            renderRelations();
+            
+            // 绑定搜索输入框的回车事件
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchGraph();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
